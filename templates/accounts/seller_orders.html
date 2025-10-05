@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Seller Orders{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="seller-layout">
+        {% include 'accounts/seller_sidebar.html' %}
+        <div>
+            <h1>Orders</h1>
+            <table class="table">
+                <thead>
+                    <tr><th>Order ID</th><th>Customer</th><th>Date</th><th>Status</th><th>Total</th></tr>
+                </thead>
+                <tbody>
+                    {% for order in orders %}
+                    <tr>
+                        <td>#{{ order.id }}</td>
+                        <td>
+                            {% if order.user %}
+                                {{ order.user.get_full_name|default:order.user.username }}
+                            {% else %}
+                                Guest
+                            {% endif %}
+                        </td>
+                        <td>{{ order.created|date:"M d, Y" }}</td>
+                        <td class="order-status">
+                            <form method="post" action="{% url 'accounts:update_order_status' order.id %}" class="status-update-form">
+                                {% csrf_token %}
+                                <select name="status">
+                                    {% for status, label in order.ORDER_STATUS_CHOICES %}
+                                        <option value="{{ status }}" {% if order.order_status == status %}selected{% endif %}>
+                                            {{ label }}
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                                <button type="submit">Update</button>
+                            </form>
+                        </td>
+                        <td>${{ order.total_amount }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="5">No orders found.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const forms = document.querySelectorAll('.status-update-form');
+
+        forms.forEach(form => {
+            form.addEventListener('submit', function(event) {
+                event.preventDefault();
+
+                const url = this.action;
+                const formData = new FormData(this);
+
+                fetch(url, {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest',
+                    },
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        const statusCell = this.closest('tr').querySelector('.order-status');
+                        statusCell.textContent = data.new_status;
+                        alert('Order status updated successfully!');
+                    } else {
+                        alert(data.error || 'Failed to update order status.');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('An error occurred while updating the order status.');
+                });
+            });
+        });
+    });
+</script>
+{% endblock %}

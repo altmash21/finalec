@@ -1,0 +1,230 @@
+{% extends 'base.html' %}
+
+{% block title %}User Profile{% endblock %}
+
+
+{% block content %}
+<div class="profile-page">
+    <div class="container">
+        <div class="profile-card">
+            <h2 class="profile-title">Welcome, {{ user.get_full_name|default:user.username }}</h2>
+                    <form method="post" class="profile-form modern-form">
+                        {% csrf_token %}
+                        {{ form.non_field_errors }}
+                        <div class="form-row">
+                            <div class="form-group floating-label">
+                                {{ form.first_name }}
+                                <label for="id_first_name">First Name</label>
+                            </div>
+                            <div class="form-group floating-label">
+                                {{ form.last_name }}
+                                <label for="id_last_name">Last Name</label>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group floating-label">
+                                {{ form.email }}
+                                <label for="id_email">Email</label>
+                            </div>
+                            <div class="form-group floating-label">
+                                {{ form.phone }}
+                                <label for="id_phone">Phone</label>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group floating-label">
+                                {{ form.address }}
+                                <label for="id_address">Address</label>
+                            </div>
+                            <div class="form-group floating-label">
+                                {{ form.city }}
+                                <label for="id_city">City</label>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group floating-label">
+                                {{ form.state }}
+                                <label for="id_state">State</label>
+                            </div>
+                            <div class="form-group floating-label">
+                                {{ form.zipcode }}
+                                <label for="id_zipcode">Zipcode</label>
+                            </div>
+                            <div class="form-group floating-label">
+                                {{ form.country }}
+                                <label for="id_country">Country</label>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-primary wide-btn">Update Profile</button>
+                    </form>
+            <div class="profile-meta">
+                <p><strong>Role:</strong> {{ user.profile.get_role_display }}</p>
+            </div>
+            <div class="profile-actions">
+                {% if user.profile.is_seller %}
+                    <a href="{% url 'accounts:seller_dashboard' %}" class="btn btn-primary">Go to Seller Dashboard</a>
+                {% endif %}
+                <a href="{% url 'accounts:logout' %}" class="btn btn-outline">Logout</a>
+            </div>
+        </div>
+        <div class="profile-orders">
+            <h3>Your Recent Orders</h3>
+            {% if user.orders.exists %}
+                <ul class="orders-list">
+                    {% for order in user.orders.all|slice:":5" %}
+                        <li>
+                            <a href="{% url 'orders:order_detail' order.id %}">Order #{{ order.id }}</a> - {{ order.status }} - ${{ order.total }}
+                        </li>
+                    {% endfor %}
+                </ul>
+                <a href="{% url 'accounts:order_history' %}" class="btn btn-outline">View All Orders</a>
+            {% else %}
+                <p>No orders yet.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.profile-page {
+    padding: 4rem 0;
+}
+.profile-card {
+    background: var(--white);
+    border-radius: 14px;
+    box-shadow: var(--shadow-sm);
+    padding: 2.5rem 2rem;
+    max-width: 600px;
+    margin: 0 auto 2.5rem auto;
+}
+.profile-title {
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 1.5rem;
+    color: var(--primary-color);
+    text-align: center;
+}
+.profile-form {
+    margin-bottom: 1.5rem;
+}
+.modern-form .form-row {
+    display: flex;
+    gap: 1.2rem;
+}
+.modern-form .form-group {
+    flex: 1;
+    margin-bottom: 1.1rem;
+    position: relative;
+    text-align: left;
+}
+.modern-form .form-group input {
+    width: 100%;
+    padding: 1.1rem 1rem 0.6rem 1rem;
+    border-radius: 8px;
+    border: 1px solid var(--border-subtle);
+    background: var(--background-subtle, #f7f7f7);
+    font-size: 1rem;
+    color: var(--text-primary);
+    transition: border 0.2s, box-shadow 0.2s;
+    box-shadow: none;
+}
+.modern-form .form-group input:focus {
+    border-color: var(--primary-color);
+    outline: none;
+    box-shadow: 0 2px 8px rgba(44, 62, 80, 0.08);
+}
+.modern-form .floating-label label {
+    position: absolute;
+    left: 1rem;
+    top: 1.1rem;
+    background: transparent;
+    color: #888;
+    font-size: 1rem;
+    pointer-events: none;
+    transition: 0.2s;
+    padding: 0 0.2rem;
+}
+.modern-form .form-group input:focus + label,
+.modern-form .form-group input:not(:placeholder-shown) + label {
+    top: -0.7rem;
+    left: 0.8rem;
+    font-size: 0.85rem;
+    color: var(--primary-color);
+    background: var(--white);
+    padding: 0 0.3rem;
+}
+.wide-btn {
+    width: 100%;
+    margin-top: 1.2rem;
+    font-size: 1.1rem;
+    padding: 1rem 0;
+    border-radius: 8px;
+    background: linear-gradient(90deg, var(--primary-color) 60%, #f7a83d 100%);
+    color: #111;
+    font-weight: 700;
+    text-align: center;
+    border: none;
+    box-shadow: 0 2px 8px rgba(44, 62, 80, 0.08);
+    transition: background 0.2s, box-shadow 0.2s;
+    cursor: pointer;
+}
+.wide-btn:hover {
+    background: var(--primary-dark);
+    color: #fff;
+}
+.profile-meta {
+    margin-bottom: 1.2rem;
+    color: var(--text-muted);
+    text-align: center;
+}
+.profile-actions {
+    margin-top: 1.2rem;
+    text-align: center;
+}
+.profile-actions .btn {
+    margin: 0.5rem;
+}
+.profile-orders {
+    background: var(--white);
+    border-radius: 14px;
+    box-shadow: var(--shadow-sm);
+    padding: 2rem 1.5rem;
+    max-width: 600px;
+    margin: 0 auto;
+    margin-bottom: 2rem;
+}
+.profile-orders h3 {
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    color: var(--primary-color);
+}
+.orders-list {
+    list-style: none;
+    padding: 0;
+    margin-bottom: 1rem;
+}
+.orders-list li {
+    padding: 0.7rem 0;
+    border-bottom: 1px solid var(--border-subtle);
+    font-size: 1rem;
+    color: var(--text-primary);
+}
+.orders-list a {
+    color: var(--primary-color);
+    font-weight: 500;
+    text-decoration: underline;
+}
+@media (max-width: 700px) {
+    .profile-card, .profile-orders {
+        padding: 1.2rem 0.5rem;
+    }
+    .modern-form .form-row {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+}
+</style>
+{% endblock %}

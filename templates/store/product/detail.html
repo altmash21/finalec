@@ -1,0 +1,158 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ product.name }} - E-Commerce Store{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/detail.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="product-detail-page">
+    <div class="container">
+        <nav class="breadcrumb">
+            <a href="{% url 'store:home' %}">Home</a>
+            <span>/</span>
+            <a href="{% url 'store:product_list' %}">Products</a>
+            <span>/</span>
+            <a href="{{ product.category.get_absolute_url }}">{{ product.category.name }}</a>
+            <span>/</span>
+            <span>{{ product.name }}</span>
+        </nav>
+
+        <div class="product-content-main">
+            <div class="product-images-section">
+                <div class="main-image-container">
+                    {% if product.image or product.image_url %}
+                        <img src="{{ product.get_image_url }}" alt="{{ product.name }}" class="product-main-image active">
+                    {% else %}
+                        <div class="product-placeholder-large">
+                            <i class="fas fa-image"></i>
+                        </div>
+                    {% endif %}
+                </div>
+                {% if product.images.all %}
+                <div class="image-gallery">
+                    {% for image in product.images.all %}
+                    <div class="thumbnail-container {% if forloop.first %}active{% endif %}">
+                        <img src="{{ image.image.url }}" alt="{{ product.name }} thumbnail {{ forloop.counter }}" class="gallery-thumbnail">
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="product-info-section">
+                <h1 class="product-title">{{ product.name }}</h1>
+                <p class="product-category">
+                    <a href="{{ product.category.get_absolute_url }}">{{ product.category.name }}</a>
+                </p>
+
+                <div class="product-price-block">
+                    {% if product.compare_price %}
+                        <div class="price-line">
+                            <span class="original-price">${{ product.compare_price }}</span>
+                            <span class="current-price">${{ product.price }}</span>
+                        </div>
+                        <span class="discount-badge">Save {{ product.discount_percentage }}%</span>
+                    {% else %}
+                        <span class="current-price single-price">${{ product.price }}</span>
+                    {% endif %}
+                </div>
+
+                <div class="product-description-block">
+                    <p>{{ product.description }}</p>
+                </div>
+                
+                <div class="product-actions-block">
+                    {% if product.stock > 0 %}
+                        <form method="post" action="{% url 'cart:cart_add' product.id %}" class="add-to-cart-form" data-product-id="{{ product.id }}">
+                            {% csrf_token %}
+                            <div class="quantity-selector">
+                                <button type="button" class="quantity-btn minus-btn">-</button>
+                                <input type="number" name="quantity" value="1" min="1" max="{{ product.stock }}" id="quantity-input" class="quantity-input">
+                                <button type="button" class="quantity-btn plus-btn">+</button>
+                            </div>
+                            <button type="submit" class="btn btn-primary add-to-cart-btn">
+                                <i class="fas fa-shopping-cart"></i>
+                                Add to Cart
+                            </button>
+                        </form>
+                        <p class="stock-info in-stock-count">
+                            <i class="fas fa-check-circle"></i> {{ product.stock }} in stock
+                        </p>
+                    {% else %}
+                        <button class="btn btn-disabled out-of-stock-btn" disabled>
+                            <i class="fas fa-times"></i>
+                            Out of Stock
+                        </button>
+                        <p class="stock-info out-of-stock-text">
+                            <i class="fas fa-exclamation-circle"></i> Currently unavailable.
+                        </p>
+                    {% endif %}
+                </div>
+
+                {% if product.seller %}
+                <div class="seller-info-block">
+                    <p>Sold by <span class="seller-name">{{ product.seller.get_full_name|default:product.seller.username }}</span></p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if related_products %}
+        <section class="related-products section-spacing">
+            <h2 class="section-title">You might also like</h2>
+            <div class="products-grid">
+                {% for related_product in related_products %}
+                    <div class="product-card">
+                        <a href="{{ related_product.get_absolute_url }}" class="product-link">
+                            <div class="product-image-container">
+                                {% if related_product.image or related_product.image_url %}
+                                    <img src="{{ related_product.get_image_url }}" alt="{{ related_product.name }}" class="product-image">
+                                {% else %}
+                                    <div class="product-placeholder">
+                                        <i class="fas fa-image"></i>
+                                    </div>
+                                {% endif %}
+                                {% if related_product.is_on_sale %}
+                                    <span class="product-badge sale-badge">-{{ related_product.discount_percentage }}%</span>
+                                {% endif %}
+                            </div>
+                            <div class="product-info">
+                                <h3 class="product-name">{{ related_product.name }}</h3>
+                                <p class="product-category">{{ related_product.category.name }}</p>
+                                <div class="product-price">
+                                    {% if related_product.compare_price %}
+                                        <span class="original-price">${{ related_product.compare_price }}</span>
+                                    {% endif %}
+                                    <span class="current-price">${{ related_product.price }}</span>
+                                </div>
+                            </div>
+                        </a>
+                        <div class="product-actions">
+                            {% if related_product.stock > 0 %}
+                                <form class="add-to-cart-form" data-product-id="{{ related_product.id }}">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="quantity" value="1">
+                                    <button type="submit" class="btn btn-icon">
+                                        <i class="fas fa-shopping-cart"></i>
+                                    </button>
+                                </form>
+                            {% else %}
+                                <span class="out-of-stock-text">Out of stock</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/detail.js' %}"></script>
+<script src="{% static 'js/cart.js' %}"></script>
+{% endblock %}

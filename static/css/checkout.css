@@ -1,0 +1,133 @@
+/* ===== CHECKOUT PAGE STYLES ===== */
+.checkout-grid {
+    display: flex;
+    gap: 2.5rem;
+    margin-top: 2rem;
+    flex-wrap: wrap;
+}
+
+.checkout-form {
+    flex: 2;
+    background: var(--white);
+    border-radius: 12px;
+    box-shadow: var(--shadow-sm);
+    padding: 2rem 1.5rem;
+    min-width: 340px;
+}
+
+.checkout-form h2 {
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin-bottom: 1.2rem;
+    color: var(--primary-color);
+}
+
+.form-group {
+    margin-bottom: 1.2rem;
+}
+
+.form-group label {
+    display: block;
+    font-weight: 500;
+    margin-bottom: 0.4rem;
+    color: var(--text-primary);
+}
+
+.form-group input {
+    width: 100%;
+    padding: 0.7rem 1rem;
+    border-radius: 8px;
+    border: 1px solid var(--border-subtle);
+    background: var(--background-subtle);
+    font-size: 1rem;
+    color: var(--text-primary);
+    transition: border 0.2s;
+}
+
+.form-group input:focus {
+    border-color: var(--primary-color);
+    outline: none;
+}
+
+.form-row {
+    display: flex;
+    gap: 1rem;
+}
+
+.form-row .form-group {
+    flex: 1;
+    margin-bottom: 0;
+}
+
+.btn-primary {
+    display: block;
+    width: 100%;
+    margin-top: 1.5rem;
+    font-size: 1.1rem;
+    padding: 1rem 0;
+    border-radius: 8px;
+    background: linear-gradient(90deg, var(--primary-color) 60%, #f7a83d 100%);
+    color: #111;
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+    border: none;
+    box-shadow: 0 2px 8px rgba(44, 62, 80, 0.08);
+    transition: background 0.2s, box-shadow 0.2s;
+    cursor: pointer;
+}
+
+.btn-primary:hover {
+    background: var(--primary-dark);
+    color: #fff;
+}
+
+.checkout-summary {
+    flex: 1;
+    background: var(--white);
+    border-radius: 12px;
+    box-shadow: var(--shadow-sm);
+    padding: 2rem 1.5rem;
+    min-width: 320px;
+    position: sticky;
+    top: 2rem;
+    height: fit-content;
+}
+
+.checkout-summary h3 {
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin-bottom: 1.2rem;
+    color: var(--primary-color);
+}
+
+.checkout-summary ul {
+    list-style: none;
+    padding: 0;
+    margin-bottom: 1.2rem;
+}
+
+.checkout-summary li {
+    font-size: 1rem;
+    margin-bottom: 0.5rem;
+    color: var(--text-primary);
+    display: flex;
+    justify-content: space-between;
+}
+
+.checkout-summary strong {
+    font-size: 1.1rem;
+    color: var(--primary-color);
+}
+
+@media (max-width: 900px) {
+    .checkout-grid {
+        flex-direction: column;
+        gap: 2rem;
+    }
+
+    .checkout-summary {
+        position: static;
+        top: auto;
+    }
+}

@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Seller Analytics{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="seller-layout">
+        {% include 'accounts/seller_sidebar.html' %}
+        <div>
+            <h1>Analytics</h1>
+            <p>Simple analytics overview for your store.</p>
+            <div class="analytics-grid">
+                <div class="card">Total Sales: <strong>${{ total_sales|default:0 }}</strong></div>
+                <div class="card">Total Orders: <strong>{{ total_orders }}</strong></div>
+                <div class="card">Top Product: <strong>{{ top_product.name|default:'—' }}</strong></div>
+            </div>
+            <h3>Recent Orders</h3>
+            <ul>
+                {% for order in recent_orders %}
+                <li>#{{ order.id }} — 
+                    {% if order.user %}
+                        {{ order.user.get_full_name|default:order.user.username }}
+                    {% else %}
+                        Guest
+                    {% endif %} — 
+                    ${{ order.total_amount }} — {{ order.order_status }}
+                </li>
+                {% empty %}
+                <li>No orders yet.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.analytics-grid { display:flex; gap:1rem; margin:1rem 0; }
+.card { background:white; padding:1rem; border-radius:8px; box-shadow:0 2px 6px rgba(0,0,0,.05); }
+</style>
+{% endblock %}

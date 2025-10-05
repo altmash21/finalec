@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/checkout.css' %}">
+{% endblock %}
+
+{% block title %}Checkout - E-Commerce Store{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="checkout-grid">
+        <form method="post" class="checkout-form">
+            <h2>Checkout</h2>
+            {% csrf_token %}
+            <div class="form-row">
+                <div class="form-group">
+                    <label>First name</label>
+                    <input type="text" name="first_name" value="{{ initial_data.first_name }}" required>
+                </div>
+                <div class="form-group">
+                    <label>Last name</label>
+                    <input type="text" name="last_name" value="{{ initial_data.last_name }}" required>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" name="email" value="{{ initial_data.email }}" required>
+            </div>
+            <div class="form-group">
+                <label>Address</label>
+                <input type="text" name="address" value="{{ initial_data.address }}" required>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>City</label>
+                    <input type="text" name="city" value="{{ initial_data.city }}" required>
+                </div>
+                <div class="form-group">
+                    <label>State</label>
+                    <input type="text" name="state" value="{{ initial_data.state }}">
+                </div>
+                <div class="form-group">
+                    <label>Zipcode</label>
+                    <input type="text" name="zipcode" value="{{ initial_data.zipcode }}">
+                </div>
+            </div>
+            <button type="submit" class="btn-primary">Place Order</button>
+        </form>
+        <div class="checkout-summary">
+            <h3>Order Summary</h3>
+            <ul>
+                {% for item in cart %}
+                <li>
+                    <span>{{ item.product.name }} <span style="color:#888">x{{ item.quantity }}</span></span>
+                    <span>${{ item.total_price }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+            <strong>Total: ${{ cart.get_total_price }}</strong>
+        </div>
+    </div>
+</div>
+{% endblock %}

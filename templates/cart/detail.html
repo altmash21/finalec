@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load cart_extras %}
+
+{% block title %}Shopping Cart - E-Commerce Store{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/cart.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="cart-page">
+    <div class="container">
+        <h1 class="page-title">Shopping Cart</h1>
+
+        {% if cart %}
+            <div class="cart-layout">
+                <div class="cart-items">
+                    {% for item in cart %}
+                        <div class="cart-item">
+                            <a href="{{ item.product.get_absolute_url }}" class="item-link">
+                                <div class="item-image-container">
+                                    {% if item.product.image %}
+                                        <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" class="item-image">
+                                    {% else %}
+                                        <div class="image-placeholder">
+                                            <i class="fas fa-image"></i>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                
+                                <div class="item-details">
+                                    <h3 class="item-name">{{ item.product.name }}</h3>
+                                    <p class="item-category">{{ item.product.category.name }}</p>
+                                    <p class="item-price">${{ item.price }} each</p>
+                                </div>
+                            </a>
+                            
+                            <div class="item-controls">
+                                <div class="item-quantity">
+                                    <button type="button" class="qty-btn" data-product-id="{{ item.product.id }}" data-action="minus">-</button>
+                                    <input type="text" value="{{ item.quantity }}" readonly class="qty-input">
+                                    <button type="button" class="qty-btn" data-product-id="{{ item.product.id }}" data-action="plus">+</button>
+                                </div>
+                                <div class="item-subtotal">
+                                    <span class="subtotal-price">${{ item.total_price }}</span>
+                                </div>
+                                <button class="remove-btn" data-product-id="{{ item.product.id }}">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <div class="cart-summary">
+                    <div class="summary-card">
+                        <h2 class="summary-title">Order Summary</h2>
+                        
+                        <div class="summary-row">
+                            <span>Subtotal ({{ cart|length }} items)</span>
+                            <span class="cart-subtotal">${{ cart.get_total_price }}</span>
+                        </div>
+                        
+                        <div class="summary-row">
+                            <span>Shipping</span>
+                            <span>
+                                {% if cart.get_total_price >= 50 %}
+                                    <span class="free-shipping-text">Free</span>
+                                {% else %}
+                                    $5.99
+                                {% endif %}
+                            </span>
+                        </div>
+                        
+                        <div class="summary-divider"></div>
+
+                        <div class="summary-row total-row">
+                            <span>Total</span>
+                            <span class="final-total">
+                                {% if cart.get_total_price >= 50 %}
+                                    ${{ cart.get_total_price }}
+                                {% else %}
+                                    ${{ cart.get_total_price|add:5.99 }}
+                                {% endif %}
+                            </span>
+                        </div>
+                        
+                        {% if cart.get_total_price < 50 %}
+                            <div class="shipping-notice">
+                                <i class="fas fa-truck"></i>
+                                Add ${{ 50|floatformat:2|sub:cart.get_total_price }} more for free shipping!
+                            </div>
+                        {% endif %}
+                        
+                        <a href="{% url 'orders:checkout' %}" class="btn btn-primary checkout-btn">
+                            <i class="fas fa-lock"></i>
+                            Proceed to Checkout
+                        </a>
+                        <a href="{% url 'store:product_list' %}" class="continue-shopping">
+                            <i class="fas fa-arrow-left"></i>
+                            Continue Shopping
+                        </a>
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <div class="empty-cart-state">
+                <i class="fas fa-shopping-cart empty-icon"></i>
+                <h2>Your cart is empty</h2>
+                <p>Looks like you haven't added any items to your cart yet. Browse our collections and discover something you'll love!</p>
+                <a href="{% url 'store:product_list' %}" class="btn btn-primary start-shopping-btn">
+                    <i class="fas fa-shopping-bag"></i>
+                    Start Shopping
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/cart.js' %}"></script>
+{% endblock %}

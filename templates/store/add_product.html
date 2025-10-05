@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+
+{% block title %}Add Product{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1>Add New Product</h1>
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {% if not categories %}
+            <div class="alert alert-warning">
+                <strong>No categories found.</strong>
+                <p>Please ask an administrator to create product categories first.</p>
+                <p><a href="{% url 'admin:store_category_add' %}">Create a category in admin</a></p>
+            </div>
+        {% endif %}
+
+        {{ form.as_p }}
+        <div class="form-group">
+            <label for="id_images">Product Images</label>
+            <input type="file" name="images" id="id_images" multiple accept="image/*" />
+            <p class="help-text">You can select multiple images (optional).</p>
+        </div>
+        <button type="submit" class="btn btn-primary">Add Product</button>
+    </form>
+</div>
+{% endblock %}

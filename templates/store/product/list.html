@@ -1,0 +1,148 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}
+    {% if category %}{{ category.name }} - {% endif %}Products - E-Commerce Store
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/products.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="products-page">s
+    <div class="container">
+        <div class="page-header">
+            <h1 class="page-title">
+                {% if category %}
+                    {{ category.name }}
+                {% elif query %}
+                    Search Results for "{{ query }}"
+                {% else %}
+                    All Products
+                {% endif %}
+            </h1>
+            <p class="results-count">Showing {{ products.start_index }}-{{ products.end_index }} of {{ products.paginator.count }} products</p>
+        </div>
+        
+        <div class="products-layout">
+            <aside class="filters-sidebar">
+                <div class="filter-section">
+                    <h3>Categories</h3>
+                    <ul class="category-list">
+                        <li><a href="{% url 'store:product_list' %}" 
+                               class="category-link {% if not category %}active{% endif %}">All Products</a></li>
+                        {% for cat in categories %}
+                            <li>
+                                <a href="{{ cat.get_absolute_url }}" 
+                                   class="category-link {% if category.slug == cat.slug %}active{% endif %}">
+                                    {{ cat.name }} <span class="category-count">({{ cat.products.count }})</span>
+                                </a>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <div class="filter-section">
+                    <h3>Price Range</h3>
+                    <form method="get" class="price-filter-form">
+                        {% if query %}<input type="hidden" name="q" value="{{ query }}">{% endif %}
+                        {% if category %}<input type="hidden" name="category" value="{{ category.slug }}">{% endif %}
+                        <div class="price-inputs">
+                            <input type="number" name="min_price" placeholder="Min" 
+                                   value="{{ min_price }}" class="price-input">
+                            <span>-</span>
+                            <input type="number" name="max_price" placeholder="Max" 
+                                   value="{{ max_price }}" class="price-input">
+                        </div>
+                        <button type="submit" class="btn btn-secondary">Apply</button>
+                    </form>
+                </div>
+            </aside>
+
+            <main class="products-main">
+                {% if products %}
+                    <div class="products-grid">
+                        {% for product in products %}
+                            <div class="product-card">
+                                <a href="{{ product.get_absolute_url }}" class="product-link">
+                                    <div class="product-image-container">
+                                        {% if product.image or product.image_url %}
+                                            <img src="{{ product.get_image_url }}" alt="{{ product.name }}" class="product-image">
+                                        {% else %}
+                                            <div class="product-placeholder">
+                                                <i class="fas fa-image"></i>
+                                            </div>
+                                        {% endif %}
+                                        {% if product.is_on_sale %}
+                                            <span class="product-badge sale-badge">-{{ product.discount_percentage }}%</span>
+                                        {% endif %}
+                                        {% if product.stock == 0 %}
+                                            <span class="product-badge out-of-stock-badge">Out of Stock</span>
+                                        {% endif %}
+                                    </div>
+                                    <div class="product-info">
+                                        <h3 class="product-name">{{ product.name }}</h3>
+                                        <p class="product-category">{{ product.category.name }}</p>
+                                        <div class="product-price">
+                                            {% if product.compare_price %}
+                                                <span class="original-price">${{ product.compare_price }}</span>
+                                            {% endif %}
+                                            <span class="current-price">${{ product.price }}</span>
+                                        </div>
+                                    </div>
+                                </a>
+                                <div class="product-actions">
+                                    {% if product.stock > 0 %}
+                                        <form class="add-to-cart-form" data-product-id="{{ product.id }}">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="quantity" value="1">
+                                            <button type="submit" class="btn btn-icon">
+                                                <i class="fas fa-shopping-cart"></i>
+                                            </button>
+                                        </form>
+                                    {% else %}
+                                        <span class="out-of-stock-text">Out of stock</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                    {% if products.has_other_pages %}
+                        <nav class="pagination">
+                            {% if products.has_previous %}
+                                <a href="?page={{ products.previous_page_number }}{% if query %}&q={{ query }}{% endif %}{% if min_price %}&min_price={{ min_price }}{% endif %}{% if max_price %}&max_price={{ max_price }}{% endif %}" 
+                                   class="pagination-link">
+                                   <i class="fas fa-chevron-left"></i>
+                                </a>
+                            {% endif %}
+                            
+                            <span class="pagination-info">
+                                Page {{ products.number }} of {{ products.paginator.num_pages }}
+                            </span>
+
+                            {% if products.has_next %}
+                                <a href="?page={{ products.next_page_number }}{% if query %}&q={{ query }}{% endif %}{% if min_price %}&min_price={{ min_price }}{% endif %}{% if max_price %}&max_price={{ max_price }}{% endif %}" 
+                                   class="pagination-link">
+                                    <i class="fas fa-chevron-right"></i>
+                                </a>
+                            {% endif %}
+                        </nav>
+                    {% endif %}
+                {% else %}
+                    <div class="no-products">
+                        <i class="fas fa-search-minus"></i>
+                        <h3>No products found</h3>
+                        <p>Try adjusting your search or filter criteria.</p>
+                        <a href="{% url 'store:product_list' %}" class="btn btn-primary">View All Products</a>
+                    </div>
+                {% endif %}
+            </main>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/cart.js' %}"></script>
+{% endblock %}
